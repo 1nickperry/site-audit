@@ -135,3 +135,7 @@ If GitHub auto-deploy is not configured, you can deploy via FTP:
 | `SMTP_PASS` | For email | - | SMTP password |
 | `SMTP_FROM` | No | `SMTP_USER` | From email address |
 | `EMAIL_DRY_RUN` | No | - | Set to `1` to test without sending |
+
+## Run history
+
+The **Runs** tab (`/history`) lists every finished audit with a month calendar and a plain list view. Runs are saved automatically in the browser's `localStorage` (key `site-audit.history.v1`), timestamped, and entries older than 90 days are dropped on load and on save. If the browser reports the storage quota is full, the oldest runs are dropped until the new one fits. Nothing is stored on the server. Opening a run shows its scores, failed checks and what changed since the previous run of the same URL.
