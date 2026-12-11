@@ -47,6 +47,7 @@
 <script>
 import { onMounted, onUnmounted, ref, computed } from "vue";
 import { fetchCrawl, loadJob, openEvents, saveJob } from "../api.js";
+import { recordRun } from "../history.js";
 import { categoryScore, scoreColor } from "../scores.js";
 import FixReportDialog from "../components/FixReportDialog.vue";
 
@@ -108,7 +109,14 @@ export default {
       try {
         apply(await fetchCrawl(job.value.id));
       } catch {
-        addLog("Could not load crawl");
+        // The server keeps crawls in memory only, so a restart or redeploy forgets them.
+        // A finished run is still shown from this browser's saved copy.
+        if (job.value.status === "done" && job.value.results?.length) {
+          recordRun(job.value);
+          addLog("Crawl complete. The server no longer has this crawl (it restarts now and then), so these results are the copy saved in your browser. See the Runs tab for your history.");
+        } else {
+          addLog("The server no longer has this crawl (it restarts now and then) and it never finished. Start a new crawl from Config.");
+        }
         return;
       }
       if (job.value.status !== "running") return;

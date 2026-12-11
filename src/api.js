@@ -1,7 +1,11 @@
+import { recordRun } from "./history.js";
+
 const KEY = "site-audit.currentJob";
 
 export function saveJob(job) {
   sessionStorage.setItem(KEY, JSON.stringify(job));
+  // Finished runs are also kept in the per-browser run history (90 days).
+  if (job?.status === "done") recordRun(job);
 }
 
 export function loadJob() {
